@@ -1,33 +1,52 @@
 class Solution {
     public String minWindow(String s, String t) {
-     int[] freq=new int[128];
-     for(char c:t.toCharArray()){
-        freq[c]++;
-     }
-     int left=0;
-     int count=t.length();
-     int minLen=Integer.MAX_VALUE;
-     int start=0;
-     for(int right=0;right<s.length();right++){
-        char ch=s.charAt(right);
-        if(freq[ch]>0){
-            count--;
+        if (s.length() < t.length()) {
+            return "";
         }
-        freq[ch]--;
-     while(count==0){
-        if(right-left+1<=minLen){
-            minLen=right-left+1;
-            start=left;
-        }
-         char leftChar=s.charAt(left);
-         freq[leftChar]++;
-         if(freq[leftChar]>0){
-            count++;
-         }
-         left++;
-     } 
-     }
-     return (minLen==Integer.MAX_VALUE)?"":s.substring(start,start+minLen);
 
+        // Frequency array for all 128 ASCII characters
+        int[] targetCount = new int[128];
+        for (char c : t.toCharArray()) {
+            targetCount[c]++;
+        }
+
+        int left = 0;
+        int right = 0;
+        int required = t.length(); // Total characters needed to form a valid window
+        int minLen = Integer.MAX_VALUE;
+        int startIndex = 0;
+
+        while (right < s.length()) {
+            char rightChar = s.charAt(right);
+
+            // If this character is needed, decrease the required count
+            if (targetCount[rightChar] > 0) {
+                required--;
+            }
+            // Decrement count in map (characters not in t will go negative)
+            targetCount[rightChar]--;
+            right++;
+
+            // When all characters from t are inside the window, try to shrink from the left
+            while (required == 0) {
+                // Update minimum window if the current one is smaller
+                if (right - left < minLen) {
+                    minLen = right - left;
+                    startIndex = left;
+                }
+
+                char leftChar = s.charAt(left);
+                // Put the left character back into our needed counts
+                targetCount[leftChar]++;
+
+                // If its count goes above 0, we just lost a required character
+                if (targetCount[leftChar] > 0) {
+                    required++;
+                }
+                left++;
+            }
+        }
+
+        return minLen == Integer.MAX_VALUE ? "" : s.substring(startIndex, startIndex + minLen);
     }
 }
