@@ -1,42 +1,22 @@
 class Solution {
     public boolean checkInclusion(String s1, String s2) {
+       int n1=s1.length();
+       int n2=s2.length();
+       if(n1>n2) return false;
+       int[] s1Count=new int[26];
+       int[] s2Count=new int[26];
+       for(int i=0;i<n1;i++){
+        s1Count[s1.charAt(i)-'a']++;
+        s2Count[s2.charAt(i)-'a']++;
+       } 
+       if(Arrays.equals(s1Count,s2Count)) return true;
 
-        if (s1.length() > s2.length())
-            return false;
-
-        int[] count = new int[26];
-
-        for (char c : s1.toCharArray())
-            count[c - 'a']++;
-
-        int left = 0;
-        int matches = 0;
-
-        for (int right = 0; right < s2.length(); right++) {
-
-            int r = s2.charAt(right) - 'a';
-
-            if (count[r] > 0)
-                matches++;
-
-            count[r]--;
-
-            if (right - left + 1 > s1.length()) {
-
-                int l = s2.charAt(left) - 'a';
-
-                count[l]++;
-
-                if (count[l] > 0)
-                    matches--;
-
-                left++;
-            }
-
-            if (matches == s1.length())
-                return true;
-        }
-
-        return false;
+       for(int i=n1;i<n2;i++){
+        s2Count[s2.charAt(i)-'a']++;
+        s2Count[s2.charAt(i-n1)-'a']--;
+       
+       if(Arrays.equals(s1Count,s2Count)) return true;
+       }
+       return false;
     }
 }
